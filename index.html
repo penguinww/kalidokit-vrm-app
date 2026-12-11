@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Kalidokit VRM — Real-Time 3D Avatar Tracker</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D Three.js / VRM Viewport -->
+      <main id="viewport" aria-label="3D VRM Avatar Stage"></main>
+
+      <!-- Drag-and-drop overlay for custom .vrm files -->
+      <div id="drop-overlay" class="drop-overlay" hidden>
+        <div class="drop-card">Drop your <code>.vrm</code> model to load</div>
+      </div>
+
+      <!-- Minimal Floating Controls Overlay -->
+      <aside class="hud-panel" id="hud-panel" aria-label="Avatar Tracking Controls">
+        <header class="hud-header">
+          <div class="brand">
+            <span class="status-dot" id="status-dot" data-state="idle"></span>
+            <h1>Kalidokit VRM</h1>
+          </div>
+          <div class="header-actions">
+            <span class="badge" id="fps-badge" aria-live="off">-- FPS</span>
+            <button
+              type="button"
+              id="mobile-drawer-btn"
+              class="btn btn-icon mobile-only"
+              aria-expanded="false"
+              aria-controls="hud-drawer"
+              aria-label="Toggle settings panel"
+            >
+              Settings
+            </button>
+          </div>
+        </header>
+
+        <p class="status-text" id="status-text" role="status" aria-live="polite">
+          Loading default VRM avatar…
+        </p>
+
+        <div class="control-row">
+          <button type="button" id="webcam-btn" class="btn btn-primary">
+            Start Webcam
+          </button>
+          <button
+            type="button"
+            id="reset-camera-btn"
+            class="btn btn-ghost desktop-only"
+            title="Reset 3D camera view"
+          >
+            Reset View
+          </button>
+        </div>
+
+        <!-- Collapsible settings drawer (always open on desktop, toggled on mobile) -->
+        <div class="hud-drawer" id="hud-drawer">
+          <div class="divider"></div>
+
+          <!-- Mirror Mode Toggle -->
+          <label class="toggle-row" for="mirror-toggle">
+            <span class="control-label">Mirror Mode</span>
+            <span class="switch">
+              <input type="checkbox" id="mirror-toggle" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+
+          <!-- Smoothing Slider (native range input per modern-web-guidance) -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="smoothing-slider" class="control-label">Smoothing</label>
+              <output id="smoothing-value" for="smoothing-slider">55%</output>
+            </div>
+            <input
+              type="range"
+              id="smoothing-slider"
+              min="0"
+              max="90"
+              step="1"
+              value="55"
+              aria-valuetext="55% smoothing"
+            />
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Custom VRM File Upload -->
+          <div class="upload-group">
+            <div class="upload-actions">
+              <label for="vrm-file-input" class="btn btn-secondary file-btn">
+                Load .VRM Model
+              </label>
+              <input
+                type="file"
+                id="vrm-file-input"
+                accept=".vrm"
+                class="visually-hidden"
+              />
+              <button
+                type="button"
+                id="reset-camera-mobile-btn"
+                class="btn btn-ghost mobile-only"
+                title="Reset 3D camera view"
+              >
+                Reset View
+              </button>
+            </div>
+            <span class="model-name" id="model-name" title="Seed-san.vrm">
+              Seed-san.vrm (VRM 1.0)
+            </span>
+          </div>
+
+          <footer class="hud-hint desktop-only">
+            Drag to orbit · Scroll to zoom · Right-drag to pan · Drop
+            <code>.vrm</code> anywhere
+          </footer>
+        </div>
+      </aside>
+
+      <!-- Corner Webcam Preview with 2D Skeleton Landmarks Canvas -->
+      <section
+        class="preview-card is-mirrored"
+        id="preview-card"
+        aria-label="Webcam Preview and 2D Landmarks"
+      >
+        <div class="preview-stage">
+          <video
+            id="webcam-video"
+            class="preview-video"
+            autoplay
+            muted
+            playsinline
+          ></video>
+          <canvas id="landmark-canvas" class="preview-canvas"></canvas>
+          <div class="preview-placeholder" id="preview-placeholder">
+            <span>Camera Off</span>
+          </div>
+        </div>
+        <div class="preview-meta">
+          <span class="chip" id="chip-face">Face</span>
+          <span class="chip" id="chip-pose">Pose</span>
+          <span class="chip" id="chip-hands">Hands</span>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
