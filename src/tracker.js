@@ -11,7 +11,7 @@ const WASM_CDN =
 
 const MODEL_URLS = {
   face: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-  pose: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+  pose: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
   hand: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
 };
 
@@ -50,6 +50,8 @@ export class MediaPipeTracker {
             baseOptions: { modelAssetPath: MODEL_URLS.face, delegate },
             runningMode: "VIDEO",
             numFaces: 1,
+            outputFaceBlendshapes: true,
+            outputFacialTransformationMatrixes: true,
             minFaceDetectionConfidence: 0.5,
             minFacePresenceConfidence: 0.5,
             minTrackingConfidence: 0.5,
@@ -187,6 +189,8 @@ export class MediaPipeTracker {
     // visible, we verify by wrist proximity for extra robustness.
     let leftHandLandmarks = null;
     let rightHandLandmarks = null;
+    let leftHandWorld = null;
+    let rightHandWorld = null;
     if (handRes.landmarks?.length) {
       const poseLeftWrist = poseLandmarks?.[15];
       const poseRightWrist = poseLandmarks?.[16];
@@ -210,20 +214,34 @@ export class MediaPipeTracker {
           }
         }
 
+        const world = handRes.worldLandmarks?.[i] ?? null;
         if (isAnatomicalLeft && !leftHandLandmarks) {
           leftHandLandmarks = hand;
+          leftHandWorld = world;
         } else if (!isAnatomicalLeft && !rightHandLandmarks) {
           rightHandLandmarks = hand;
+          rightHandWorld = world;
+        } else if (!leftHandLandmarks) {
+          leftHandLandmarks = hand;
+          leftHandWorld = world;
+        } else if (!rightHandLandmarks) {
+          rightHandLandmarks = hand;
+          rightHandWorld = world;
         }
       }
     }
 
     const results = {
       faceLandmarks: faceRes.faceLandmarks?.[0] ?? null,
+      faceBlendshapes: faceRes.faceBlendshapes?.[0]?.categories ?? null,
+      faceMatrix: faceRes.facialTransformationMatrixes?.[0]?.data ?? null,
       poseLandmarks,
       poseWorldLandmarks: poseRes.worldLandmarks?.[0] ?? null,
       leftHandLandmarks,
       rightHandLandmarks,
+      leftHandWorld,
+      rightHandWorld,
+      imageSize: this.getVideoSize(),
     };
 
     this._drawOverlay(results);

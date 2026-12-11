@@ -96,7 +96,7 @@ previewCardEl.addEventListener("click", () => {
 webcamBtn.addEventListener("click", async () => {
   if (tracker.isRunning) {
     tracker.stopWebcam();
-    vrmRig.resetExpressions(vrmScene.currentVrm);
+    vrmRig.resetExpressions();
     updateDetectionChips(null);
     webcamBtn.textContent = "Start Webcam";
     webcamBtn.classList.remove("is-active");
@@ -219,11 +219,12 @@ function animate(now) {
     const results = tracker.detectFrame(now);
     if (results) {
       updateDetectionChips(results);
-      vrmRig.applyTrackingResults(vrmScene, results, tracker.getVideoSize());
+      vrmRig.applyTrackingResults(vrmScene, results);
     }
   }
 
-  vrmScene.update(delta, tracker.isRunning);
+  vrmRig.update(vrmScene, delta);
+  vrmScene.update(delta);
 
   // Update FPS badge twice per second
   frameCount++;

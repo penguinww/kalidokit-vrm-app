@@ -28,3 +28,20 @@ Open `http://127.0.0.1:5173` in your browser and click **Start Webcam**.
 npm run build
 npm run preview
 ```
+
+## Accuracy
+
+Bones are retargeted by **aiming each bone in world space** at the direction measured by MediaPipe (pose world landmarks, per-finger hand world landmarks) instead of converting to model-dependent Euler angles. This behaves identically for VRM 0.x / 1.0 and for Mirror / non-mirror modes.
+
+- **Pose**: `pose_landmarker_full` world landmarks (metric 3D) drive hips, spine, arms, forearms, legs and feet
+- **Hands**: wrist orientation plus all 15 finger joints per hand, with roll that follows the palm
+- **Head**: MediaPipe facial transformation matrix (auto-calibrated against landmark geometry)
+- **Face**: the 52 MediaPipe blendshapes drive blink, visemes, smile and eye gaze (Kalidokit face solver is the fallback)
+- **Smoothing**: adaptive, frame-rate independent filtering: steady when still, instantly responsive when moving
+
+Run the headless geometry self-test (checks left/right, mirror, depth, fingers, head and expressions against real VRM models):
+
+```bash
+npm run verify                            # default Seed-san.vrm
+node scripts/verify-rig.mjs path/to/model.vrm
+```

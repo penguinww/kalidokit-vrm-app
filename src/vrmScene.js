@@ -182,9 +182,6 @@ export class VRMScene {
             vrm.lookAt.autoUpdate = false;
           }
 
-          // Put model into a relaxed A-pose until tracking starts
-          this.applyRelaxedPose(1.0);
-
           // Frame camera around the loaded avatar's head/torso
           this._frameLoadedAvatar(vrm);
 
@@ -213,46 +210,6 @@ export class VRMScene {
     }
   }
 
-  applyRelaxedPose(lerpFactor = 0.08) {
-    if (!this.currentVrm?.humanoid) return;
-    const sign = this.isVrm0 ? 1 : -1;
-
-    const setBoneEuler = (boneName, x, y, z) => {
-      const node = this.currentVrm.humanoid.getNormalizedBoneNode(boneName);
-      if (!node) return;
-      const targetQuat = new THREE.Quaternion().setFromEuler(
-        new THREE.Euler(x * sign, y, z * sign, "XYZ")
-      );
-      node.quaternion.slerp(targetQuat, lerpFactor);
-    };
-
-    const breathe = Math.sin(this._idleTime * 2.0) * 0.02;
-    setBoneEuler(VRMHumanBoneName.Hips, 0, 0, 0);
-    setBoneEuler(VRMHumanBoneName.Spine, breathe, 0, 0);
-    setBoneEuler(VRMHumanBoneName.Chest, breathe * 0.5, 0, 0);
-    setBoneEuler(VRMHumanBoneName.Neck, -breathe * 0.5, 0, 0);
-    setBoneEuler(VRMHumanBoneName.LeftUpperArm, 0, 0, 1.18 + breathe * 0.6);
-    setBoneEuler(VRMHumanBoneName.RightUpperArm, 0, 0, -1.18 - breathe * 0.6);
-    setBoneEuler(VRMHumanBoneName.LeftLowerArm, 0, 0.12, 0.08);
-    setBoneEuler(VRMHumanBoneName.RightLowerArm, 0, -0.12, -0.08);
-    setBoneEuler(VRMHumanBoneName.LeftHand, 0, 0, 0);
-    setBoneEuler(VRMHumanBoneName.RightHand, 0, 0, 0);
-    setBoneEuler(VRMHumanBoneName.LeftUpperLeg, 0, 0, 0);
-    setBoneEuler(VRMHumanBoneName.RightUpperLeg, 0, 0, 0);
-    setBoneEuler(VRMHumanBoneName.LeftLowerLeg, 0, 0, 0);
-    setBoneEuler(VRMHumanBoneName.RightLowerLeg, 0, 0, 0);
-
-    const hipsNode = this.currentVrm.humanoid.getNormalizedBoneNode(
-      VRMHumanBoneName.Hips
-    );
-    if (hipsNode) {
-      hipsNode.position.lerp(
-        new THREE.Vector3(0, this.restHipsY, 0),
-        lerpFactor
-      );
-    }
-  }
-
   _disposeCurrentVrm() {
     if (!this.currentVrm) return;
     this.scene.remove(this.currentVrm.scene);
@@ -260,11 +217,7 @@ export class VRMScene {
     this.currentVrm = null;
   }
 
-  update(deltaSeconds, isTracking) {
-    this._idleTime += deltaSeconds;
-    if (!isTracking && this.currentVrm) {
-      this.applyRelaxedPose(Math.min(1, deltaSeconds * 5));
-    }
+  update(deltaSeconds) {
     if (this.currentVrm) {
       this.currentVrm.update(deltaSeconds);
     }
